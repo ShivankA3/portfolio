@@ -369,11 +369,23 @@ function renderBody(md) {
       const figs = imgs.map(m => `<figure><img src="${esc(m[2])}" alt="${esc(m[1].replace(/\[([^\]]+)\]\([^)]*\)/g, "$1"))}" loading="lazy"><figcaption>${inline(m[1])}</figcaption></figure>`).join("");
       return figs && imgs.length > 1 ? `<div class="photo-row">${figs}</div>` : figs;
     }
+    const demo = b.match(/^@\[(.*)\]\(([\w-]+\.html)\)$/);   // @[title](page.html) = an interactive page from this folder
+    if (demo) return `<iframe class="demo" src="${demo[2]}?embed" title="${esc(demo[1])}"></iframe>`;
     if (b.startsWith("> ")) return `<blockquote>${inline(b.replace(/^> ?/gm, ""))}</blockquote>`;
     if (/^- /.test(b)) return `<ul>${b.split("\n").map(l => `<li>${inline(l.replace(/^- /, ""))}</li>`).join("")}</ul>`;
     return `<p>${inline(b)}</p>`;
   }).join("");
 }
+
+/* interactive diagrams: grow to fit their content, and hide the custom cursor while the mouse is inside */
+$$("iframe.demo").forEach(f => {
+  f.addEventListener("load", () => {
+    const inner = f.contentDocument?.querySelector("main");
+    if (inner) new ResizeObserver(() => { f.style.height = Math.ceil(inner.getBoundingClientRect().height) + 4 + "px"; }).observe(inner);
+  });
+  f.addEventListener("mouseenter", () => { $("#cursor").style.opacity = 0; });
+  f.addEventListener("mouseleave", () => { $("#cursor").style.opacity = ""; });
+});
 
 /* a photo whose file isn't uploaded yet shows a "coming soon" box until it is */
 $$(".prose figure img").forEach(img => {

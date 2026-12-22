@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How a distance sensor works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #0b0b0c; --fg: #f2efe9; --muted: #9a968e; --line: #2c2b31; --out: #c6ff3d; --back: #3dd6ff; --warn: #ff6b3d;
+    --sans: "Space Grotesk", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.5; padding: 32px 20px; }
+  main { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: clamp(28px, 5vw, 46px); letter-spacing: -.03em; line-height: 1.05; }
+  .lead { color: var(--muted); margin: 12px 0 24px; max-width: 60ch; }
+
+  .stage { border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+    background: radial-gradient(#212025 1px, transparent 1px) 0 0 / 22px 22px; }
+  svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  svg text { font-family: var(--mono); font-size: 17px; fill: var(--muted); }
+  #wall { cursor: grab; touch-action: none; } #wall.drag { cursor: grabbing; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; list-style: none; padding: 0; margin: 14px 0; }
+  .steps li { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14px; color: var(--muted); transition: border-color .2s, color .2s; }
+  .steps b { display: block; color: inherit; font-size: 16px; }
+  .steps li.on { color: var(--fg); border-color: var(--c); }
+  .steps li.on b { color: var(--c); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel { border: 1px solid var(--line); border-radius: 20px; padding: 20px; min-width: 0; }
+  .panel h2 { font-size: 17px; margin-bottom: 14px; }
+  label { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+  output { font-family: var(--mono); white-space: nowrap; }
+  input[type=range] { width: 100%; accent-color: var(--out); margin: 8px 0 18px; height: 24px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { font: 500 15px var(--sans); color: var(--fg); background: none; border: 1px solid #4a4950; border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+  button.main { background: var(--out); border-color: var(--out); color: var(--bg); }
+  button[aria-pressed=true] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  :is(button, input):focus-visible { outline: 2px solid var(--back); outline-offset: 3px; }
+
+  .math { font-family: var(--mono); font-size: 14px; }
+  .math div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .math span:first-child { color: var(--muted); }
+  .math .big { font-size: 20px; border: 0; } .math .big span { color: var(--back); }
+  .decision { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--out); background: #17171a; font-size: 15px; min-height: 70px; }
+  .decision.stop { border-color: var(--warn); }
+  pre { margin-top: 14px; border: 1px solid var(--line); border-radius: 20px; padding: 20px; overflow-x: auto; font: 14px/1.8 var(--mono); }
+  pre i { font-style: normal; color: var(--back); }
+  .note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .home { display: inline-block; color: var(--muted); font: 13px var(--mono); margin-bottom: 24px; }
+  /* inside the camp page, which has its own heading */
+  .embed body { padding: 0; overflow: hidden; } .embed h1, .embed .home { display: none; } .embed .lead { max-width: 680px; margin: 0 auto 24px; font-size: 18px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr 1fr; } svg text { font-size: 26px; } }
+</style>
+<script>if (location.search === "?embed") document.documentElement.classList.add("embed");</script>
+</head>
+<body>
+<main>
+  <a class="home" href="project.html?p=robotics-camp">← Robotics Camp</a>
+  <h1>How a distance sensor works</h1>
+  <p class="lead">The robot “sees” with sound, like a bat. It sends out a ping, waits for the echo, and uses the time it took to work out how far away something is. Drag the obstacle and try it.</p>
+
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 900 340" role="img" aria-label="A robot seen from above sends a sound pulse towards an obstacle and hears the echo">
+      <g id="waves" fill="none" stroke-linecap="round"></g>
+      <!-- robot, seen from above -->
+      <g>
+        <rect x="32" y="78" width="46" height="18" rx="6" fill="#3a3940"/><rect x="32" y="204" width="46" height="18" rx="6" fill="#3a3940"/>
+        <rect x="18" y="96" width="98" height="108" rx="16" fill="#1d1d21" stroke="#5a5962" stroke-width="2"/>
+        <rect x="34" y="126" width="46" height="48" rx="5" fill="#0f6f78"/>
+        <rect x="112" y="102" width="14" height="96" rx="4" fill="#2b5fb0"/>
+        <rect id="eyeT" x="124" y="108" width="20" height="36" rx="5" fill="#8d8b94"/>
+        <rect id="eyeR" x="124" y="156" width="20" height="36" rx="5" fill="#8d8b94"/>
+        <text x="18" y="60">speaker + microphone</text>
+      </g>
+      <!-- ruler -->
+      <g id="ruler"></g>
+      <g id="wall">
+        <rect x="-24" y="-90" width="70" height="180" fill="transparent"/>
+        <rect x="0" y="-78" width="20" height="156" rx="6" fill="#ff6b3d"/>
+        <path d="M7 -10v20M13 -10v20" stroke="#0b0b0c" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <ol class="steps" id="steps">
+    <li style="--c:var(--out)"><b>1. Ping</b>The speaker sends a sound too high for people to hear.</li>
+    <li style="--c:var(--warn)"><b>2. Bounce</b>The sound hits the obstacle.</li>
+    <li style="--c:var(--back)"><b>3. Echo</b>The sound travels back to the microphone.</li>
+    <li style="--c:var(--fg)"><b>4. Math</b>The Arduino turns time into distance.</li>
+  </ol>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Try it</h2>
+      <label for="dist">Distance to the obstacle <output id="distOut"></output></label>
+      <input type="range" id="dist" min="5" max="100" value="50" />
+      <label for="limit">Turn away when closer than <output id="limitOut"></output></label>
+      <input type="range" id="limit" min="10" max="60" value="20" />
+      <div class="row">
+        <button class="main" id="ping">Send a ping</button>
+        <button id="tilt" aria-pressed="false">Tilt the obstacle</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>What the robot works out</h2>
+      <div class="math">
+        <div><span>Echo time</span><span id="mTime"></span></div>
+        <div><span>× speed of sound</span><span>0.0343 cm per µs</span></div>
+        <div><span>÷ 2 (there and back)</span><span id="mTrip"></span></div>
+        <div class="big"><span>Distance</span><span id="mDist"></span></div>
+      </div>
+      <div class="decision" id="decision" role="status"></div>
+    </section>
+  </div>
+
+  <pre aria-label="Arduino code"><code>long duration = pulseIn(echoPin, HIGH);    <i id="cTime"></i>
+float distance = duration * 0.0343 / 2;    <i id="cDist"></i>
+
+if (duration > 0 &amp;&amp; distance &lt; <i id="cLimit"></i>) {
+  turnAway();
+} else {
+  driveForward();
+}</code></pre>
+  <p class="note">Slowed down about 500 times so you can see it. µs means microseconds: there are a million in one second. This is an ultrasonic sensor, like the HC-SR04.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const X0 = 144, Y0 = 150, PX = 7;                    // sensor position; pixels per cm
+const SPEED = 0.0343, SLOW = 0.5;                    // cm per µs; screen ms per real µs (500x slower)
+const TILT = 32 * Math.PI / 180, TIMEOUT_CM = 230;   // how far the sound goes before the robot gives up
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let d = 50, limit = 20, tilted = false, start = 0, flying = false, nextAt = 0, dragging = false;
+
+$("ruler").innerHTML = `<path d="M${X0} 280H${X0 + 100 * PX}" stroke="#5a5962" stroke-width="2"/>` +
+  [0, 25, 50, 75, 100].map(c => `<path d="M${X0 + c * PX} 272v16" stroke="#5a5962" stroke-width="2"/><text x="${X0 + c * PX}" y="318" text-anchor="${c === 100 ? "end" : "middle"}">${c}${c === 100 ? " cm" : ""}</text>`).join("");
+
+const micros = () => Math.ceil(2 * d / SPEED);
+
+function step(n) { [...$("steps").children].forEach((li, i) => li.classList.toggle("on", i === n)); }
+
+function drawSetup() {
+  $("wall").setAttribute("transform", `translate(${X0 + d * PX} ${Y0}) rotate(${tilted ? TILT * 180 / Math.PI : 0})`);
+  $("distOut").textContent = d + " cm"; $("limitOut").textContent = limit + " cm"; $("cLimit").textContent = limit;
+  $("dist").value = d; $("limit").value = limit;
+}
+
+/* arcs of sound: r = how far the front of the pulse has travelled, in pixels */
+function arc(cx, cy, r, mid, half, color, alpha) {
+  const p = document.createElementNS(NS, "path"), a = mid - half, b = mid + half;
+  p.setAttribute("d", `M${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)}A${r} ${r} 0 0 1 ${cx + r * Math.cos(b)} ${cy + r * Math.sin(b)}`);
+  p.setAttribute("stroke", color); p.setAttribute("stroke-width", 4); p.setAttribute("opacity", alpha);
+  $("waves").append(p);
+}
+function drawWaves(front) {
+  $("waves").replaceChildren();
+  const D = d * PX, a = tilted ? TILT : 0;
+  // the echo behaves as if it came from the speaker's mirror image behind the obstacle
+  const nx = -Math.cos(a), ny = -Math.sin(a), k = 2 * D * Math.cos(a);
+  const mx = X0 - k * nx, my = Y0 - k * ny, dir = Math.atan2(Y0 - my, X0 + D - mx);
+  for (let i = 0; i < 4; i++) {
+    const r = front - i * 13; if (r < 6) continue;
+    const alpha = 1 - i * 0.22;
+    if (r <= D) arc(X0, Y0, r, 0, 0.24, "var(--out)", alpha);
+    else if (tilted || r <= 2 * D) arc(mx, my, r, dir, Math.min(0.24, 70 / r), "var(--back)", alpha * (tilted ? Math.max(0, 1 - (r - D) / 700) : 1));
+  }
+}
+
+function showResult() {
+  const t = micros(), heard = !tilted, cm = t * SPEED / 2, box = $("decision");
+  step(heard ? 3 : -1); box.style.opacity = 1;
+  $("mTime").textContent = heard ? t.toLocaleString("en-US") + " µs" : "no echo";
+  $("mTrip").textContent = heard ? (2 * cm).toFixed(0) + " cm ÷ 2" : "–";
+  $("mDist").textContent = heard ? cm.toFixed(0) + " cm" : "unknown";
+  $("cTime").textContent = "// " + (heard ? t : 0);
+  $("cDist").textContent = "// " + (heard ? cm.toFixed(1) : "0.0");
+  const stop = heard && cm < limit;
+  box.className = "decision" + (stop || !heard ? " stop" : "");
+  const text = !heard ? "The sound bounced away, so no echo came back. The robot thinks the path is clear and keeps driving. This is a real weakness of these sensors."
+    : stop ? `${cm.toFixed(0)} cm is closer than ${limit} cm, so the robot turns away.`
+    : `${cm.toFixed(0)} cm is not closer than ${limit} cm, so the robot keeps driving.`;
+  if (box.textContent !== text) box.textContent = text;   // only announced to screen readers when it changes
+}
+
+function ping() {
+  if (calm) { drawWaves(d * PX); return showResult(); }
+  flying = true; start = performance.now(); $("decision").style.opacity = .35;
+  $("mDist").textContent = "listening…"; $("mTrip").textContent = "–";
+}
+function frame(now) {
+  if (flying) {
+    const us = Math.max(0, now - start) / SLOW, cm = us * SPEED, end = tilted ? TIMEOUT_CM : 2 * d;
+    drawWaves(cm * PX);
+    $("mTime").textContent = Math.round(Math.min(us, end / SPEED)).toLocaleString("en-US") + " µs";
+    step(cm < d * 0.94 ? 0 : cm < d * 1.06 ? 1 : tilted ? -1 : 2);   // tilted: the echo never comes
+    $("eyeT").setAttribute("fill", cm < 12 ? "var(--out)" : "#8d8b94");
+    if (cm >= end) { flying = false; $("waves").replaceChildren(); $("eyeR").setAttribute("fill", tilted ? "#8d8b94" : "var(--back)"); showResult(); nextAt = now + 3000; }
+    else $("eyeR").setAttribute("fill", "#8d8b94");
+  } else if (!dragging && nextAt && now > nextAt) { nextAt = 0; ping(); }
+  requestAnimationFrame(frame);
+}
+
+/* controls: a new ping goes out whenever something changes */
+let wait;
+function changed() {
+  drawSetup(); flying = false; nextAt = 0; $("waves").replaceChildren();
+  $("decision").style.opacity = .35; $("mDist").textContent = "…"; $("mTime").textContent = "…"; $("mTrip").textContent = "–";
+  clearTimeout(wait); wait = setTimeout(() => { if (!dragging) ping(); }, 250);
+}
+$("dist").addEventListener("input", e => { d = +e.target.value; changed(); });
+$("limit").addEventListener("input", e => { limit = +e.target.value; changed(); });
+$("ping").addEventListener("click", () => { clearTimeout(wait); ping(); });
+$("tilt").addEventListener("click", () => {
+  tilted = !tilted; $("tilt").setAttribute("aria-pressed", tilted);
+  $("tilt").textContent = tilted ? "Straighten the obstacle" : "Tilt the obstacle"; changed();
+});
+const wall = $("wall");
+wall.addEventListener("pointerdown", e => { e.preventDefault(); dragging = true; wall.setPointerCapture(e.pointerId); wall.classList.add("drag"); });
+wall.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($("svg").getScreenCTM().inverse());
+  d = Math.min(100, Math.max(5, Math.round((p.x - X0) / PX))); changed();
+});
+["pointerup", "pointercancel"].forEach(n => wall.addEventListener(n, () => { if (!dragging) return; dragging = false; wall.classList.remove("drag"); changed(); }));
+
+drawSetup(); showResult(); ping(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

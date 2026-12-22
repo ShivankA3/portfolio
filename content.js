@@ -244,6 +244,10 @@ The obstacle-avoiding robot brings all three together. It drives forward, notice
 
 Every student took their robot home.
 
+## Try it: how a robot senses distance
+
+@[Interactive diagram of a distance sensor](distance-sensor.html)
+
 ## What I did
 
 - Designed the curriculum, capstone project, and marketing campaign, and completed every step from start to finish.
@@ -291,6 +295,7 @@ The camp ran twice in summer 2026, Monday to Friday from 10 am to 12:30 pm, with
                       ![caption](photo.jpg) on its own line = a photo
                         (two photo lines in a row sit side by side; a photo that isn’t
                         uploaded yet shows a “Photo coming soon” box)
+                      @[title](page.html) on its own line = an interactive page
      ───────────────────────────────────────────────────────────────────── */
   blogPage: {
     title: "Blog*.*",
