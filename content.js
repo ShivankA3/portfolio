@@ -403,7 +403,7 @@ We’re in the top 40% of our league, and the season is still going.`,
       fullName: "Independent Business Plan (EIB)",
       roles: ["Competitor"],
       years: "2026–27 · first year",
-      text: "My first year in DECA. I compete with a written business plan that I present to judges.",
+      text: "My first year in DECA. I compete with my business plan for CardKave, the Pokémon card trading platform I’m building.",
       highlights: ["Advanced from Texas District 5 to the state competition", "Next up: state, in February 2027"],
       url: "",
       linkLabel: "",
@@ -412,12 +412,32 @@ We’re in the top 40% of our league, and the season is still going.`,
       // ── DECA’s own page ──
       slug: "deca",
       pageLabel: "See my DECA season",
-      body: `This is my first year in DECA. I compete in **Independent Business Plan (EIB)**, one of DECA’s entrepreneurship events.
+      body: `This is my first year in DECA. I compete in **Independent Business Plan (EIB)**, where you write a full plan for starting a new business and present it to a judge. Mine is for [CardKave](project.html?p=cardkave), the platform I’m building to help Pokémon card collectors trade and meet up in their own city.
 
-## What I do
+## The problem I started with
 
-- **Write:** I put together a full written plan for starting a new business.
-- **Present:** I present the plan to judges.
+Collectors are spread across group chats, forums and marketplaces, and few of those are organized by city. To see whether that really bothered people, I surveyed 19 collectors through an Austin Pokémon Discord:
+
+- **16 of 19** had received a fake card or been scammed online.
+- **15 of 19** look for trades online first.
+- **14 of 19** said finding their local community was hard.
+
+> 12 of the 19 said they’d use a free app that matches local trades. Another 6 said maybe.
+
+## My plan
+
+- **The idea:** match collectors in the same city, so they can trade in person and check a card before they accept it.
+- **The gap:** none of the platforms I reviewed combined local matching, in-person trading and local events.
+- **Finding users:** partner with local game stores, go to card shows, post short videos and let friends invite friends.
+- **Making money:** the main app stays free. Income comes from an optional premium plan, then from paid tools for stores and card shows.
+- **Growing:** start in Austin in 2027, move to Houston, San Antonio and Dallas in 2028, then go beyond Texas.
+
+## What went into it
+
+- Surveying collectors and researching the size of the Austin market.
+- Comparing CardKave with the marketplaces, collection apps and group chats people use now.
+- Setting the assumptions behind a three-year financial model, then planning for what happens if growth is slower than expected.
+- Designing and building the web app itself.
 
 ## The season so far
 
