@@ -124,9 +124,11 @@ function projectRow(p, i, withYear) {
     <span class="desc">${esc(p.blurb)}<small>${p.tags.map(esc).join(" · ")}</small></span>
     <span class="arrow">→</span></a>`;
 }
+const teamLogo = t => t.logo ? `<img class="team-logo" data-find="${esc(t.logo)}" alt="${esc(t.logoAlt || t.name)} logo" hidden>` : "";
 function teamCard(t) {   // blank details are left out
   const meta = [...(t.roles || []), t.years].filter(Boolean);
   return `<article class="team reveal" style="--c:${esc(t.color || S.theme.accent)}">
+    ${teamLogo(t)}
     <h3>${esc(t.name)}</h3>
     ${t.fullName ? `<div class="full">${esc(t.fullName)}</div>` : ""}
     ${meta.length ? `<div class="meta-row">${meta.map(m => `<span class="tagpill">${esc(m)}</span>`).join("")}</div>` : ""}
@@ -353,6 +355,7 @@ if (PAGE === "project") {
     main.innerHTML = `
     <section class="post-head">
       ${back}
+      ${TEAM ? teamLogo(TEAM) : ""}
       <h1>${esc(p.name)}</h1>
       <p class="proj-sub">${esc(p.blurb)}</p>
       <div class="meta-row"><span>${esc(p.year)}</span>${p.tags.map(t => `<span class="tagpill">${esc(t)}</span>`).join("")}</div>
@@ -374,9 +377,10 @@ if ($("#portfolio")) fetch($("#portfolio a").getAttribute("href"), { method: "HE
 function stagesHtml(p) {
   const parts = [["problem", "The problem"], ["change", "What we changed"], ["result", "How it turned out"]];
   const done = (p.stages || []).filter(s => s.photo || parts.some(([k]) => s[k]));
-  return !done.length ? "" : `<h2>${esc(p.stagesHeading)}</h2><ol class="stages" style="--c:${esc(p.color)}">${done.map((s, i) => `<li>
-    <small>Stage ${i + 1}</small>${s.title ? `<h3>${esc(s.title)}</h3>` : ""}
-    ${s.photo ? `<figure><img src="${esc(s.photo)}" alt="${esc(s.title || `Stage ${i + 1}`)}" loading="lazy"></figure>` : ""}
+  const written = s => parts.some(([k]) => s[k]);   // a stage with only a photo waits for that photo
+  return !done.length ? "" : `<h2 class="stages-head" ${done.some(written) ? "" : "hidden"}>${esc(p.stagesHeading)}</h2><ol class="stages" style="--c:${esc(p.color)}">${done.map((s, i) => `<li ${written(s) ? "" : "hidden"}>
+    <small>Stage</small>${s.title ? `<h3>${esc(s.title)}</h3>` : ""}
+    ${s.photo ? `<figure hidden><img data-find="${esc(s.photo)}" alt="${esc(s.title || `Stage ${i + 1}`)}"></figure>` : ""}
     ${parts.filter(([k]) => s[k]).map(([k, label]) => `<p><strong>${label}:</strong> ${esc(s[k])}</p>`).join("")}</li>`).join("")}</ol>`;
 }
 
@@ -421,8 +425,22 @@ $$("iframe.demo").forEach(f => {
   f.addEventListener("mouseleave", () => { $("#cursor").style.opacity = ""; });
 });
 
+/* photos named without an ending ("ftc-logo"): find the uploaded file whatever its type, and stay hidden until it exists */
+$$("img[data-find]").forEach(async img => {
+  const name = img.dataset.find;
+  const tries = /\.\w+$/.test(name) ? [name] : ["jpeg", "jpg", "png", "JPG", "PNG", "JPEG", "webp", "svg"].map(x => `${name}.${x}`);
+  const works = src => new Promise(ok => { const t = new Image(); t.onload = () => ok(true); t.onerror = () => ok(false); t.src = src; });
+  for (const src of tries) if (await works(src)) {
+    img.src = src; img.hidden = false;
+    const fig = img.closest("figure"), li = img.closest("li");
+    if (fig) fig.hidden = false;
+    if (li) { li.hidden = false; $(".stages-head").hidden = false; }
+    return;
+  }
+});
+
 /* a photo whose file isn't uploaded yet shows a "coming soon" box until it is */
-$$(".prose figure img").forEach(img => {
+$$(".prose figure img:not([data-find])").forEach(img => {
   const soon = () => img.replaceWith(Object.assign(document.createElement("div"), { className: "photo-soon", textContent: "Photo coming soon" }));
   if (img.complete && !img.naturalWidth && img.loading !== "lazy") soon(); else img.addEventListener("error", soon);
   img.loading = "eager";

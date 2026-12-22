@@ -362,6 +362,10 @@ The camp ran twice in summer 2026, Monday to Friday from 10 am to 12:30 pm, with
       linkLabel: "",
       color: "{accent3}",
 
+      // TEAM LOGO: upload it as ftc-logo.png (.jpg, .jpeg, .webp and .svg work too). Hidden until then.
+      logo: "ftc-logo",
+      logoAlt: "Team 18886 Atlatl",
+
       // ── FTC’s own page ──
       slug: "ftc",
       pageLabel: "See how we’re building it",
@@ -381,13 +385,15 @@ We’re in the top 40% of our league, and the season is still going.`,
       portfolio: "ftc-portfolio.pdf",
       portfolioLabel: "Read our portfolio",
 
-      // ROBOT DESIGN STAGES: fill these in, oldest first. A stage stays hidden until it has a problem,
-      // change, result or photo. Copy a line to add more stages. Photo = a file in this folder.
+      // ROBOT DESIGN STAGES, oldest first. A stage stays hidden until you write its problem, change or
+      // result, or upload its photo. Upload photos as ftc-stage-1.jpeg, ftc-stage-2.jpeg and so on
+      // (.jpg and .png work too). Change the titles to fit, and copy a line to add more stages.
       stagesHeading: "How our robot evolved",
       stages: [
-        { title: "", problem: "", change: "", result: "", photo: "" },
-        { title: "", problem: "", change: "", result: "", photo: "" },
-        { title: "", problem: "", change: "", result: "", photo: "" },
+        { title: "The design",        problem: "", change: "", result: "", photo: "ftc-stage-1" },
+        { title: "The first build",   problem: "", change: "", result: "", photo: "ftc-stage-2" },
+        { title: "Fixing a problem",  problem: "", change: "", result: "", photo: "ftc-stage-3" },
+        { title: "Our current robot", problem: "", change: "", result: "", photo: "ftc-stage-4" },
       ],
     },
     {
