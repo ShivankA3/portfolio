@@ -244,10 +244,6 @@ The obstacle-avoiding robot brings all three together. It drives forward, notice
 
 Every student took their robot home.
 
-## Try it: how a robot senses distance
-
-@[Interactive diagram of a distance sensor](distance-sensor.html)
-
 ## What I did
 
 - Designed the curriculum, capstone project, and marketing campaign, and completed every step from start to finish.
@@ -259,6 +255,10 @@ Every student took their robot home.
 **The hardest thing to explain** was how the sensors on our robot functioned. So I made an interactive diagram and used Snap Circuits to show how they worked, which let the kids see the idea in action instead of just hearing about it.
 
 **Next time,** I’d make the robot a bit more complicated so the kids could learn even more. Some parts were pretty easy to build this time.
+
+## Try it: how a robot senses distance
+
+@[Interactive diagram of a distance sensor](distance-sensor.html)
 
 ## What parents said
 
