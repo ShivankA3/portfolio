@@ -86,6 +86,7 @@ const SITE = {
   menu: [
     { page: "home",      label: "Home",      hint: "start here",          show: true },
     { page: "work",      label: "Work",      hint: "things I’ve built",   show: true },
+    { page: "teams",     label: "Teams & Clubs", hint: "what I’m part of", show: true },
     { page: "blog",      label: "Blog",      hint: "things I’ve written", show: false },   // ← blog is off; change to true to turn it on
     { page: "interests", label: "Interests", hint: "what I’m into",       show: true },
     { page: "contact",   label: "Contact",   hint: "say hello",           show: true },
@@ -336,7 +337,75 @@ The camp ran twice in summer 2026, Monday to Friday from 10 am to 12:30 pm, with
 
 
   /* ─────────────────────────────────────────────────────────────────────
-     8. CONTACT — shown at the bottom of every page
+     8. TEAMS & CLUBS — a section on the home page, below your projects
+        Copy a { ... }, block to add another. Anything left as "" or [] is hidden.
+        roles       → e.g. ["Programmer", "Driver"]
+        years       → e.g. "2025 – now"
+        text        → a sentence or two
+        highlights  → bullet points: ["First thing", "Second thing"]
+        url         → e.g. your team’s website; linkLabel = words on that link
+        slug        → gives the team its own page, like FTC below (body, portfolio, stages)
+     ───────────────────────────────────────────────────────────────────── */
+  teamsSection: {
+    title: "Teams & *Clubs.*",
+    subtitle: "What I’m part of outside of class.",
+  },
+  teams: [
+    {
+      name: "FTC",
+      fullName: "FIRST Tech Challenge · Team 18886 Atlatl",
+      roles: ["Hardware lead", "Software lead", "CAD design"],
+      years: "2026–27 · rookie year",
+      text: "My first year in FTC. I helped design and build our current robot, and I wrote all of its code.",
+      highlights: ["In the top 40% of our league so far"],
+      url: "",
+      linkLabel: "",
+      color: "{accent3}",
+
+      // ── FTC’s own page ──
+      slug: "ftc",
+      pageLabel: "See how we’re building it",
+      body: `This is my rookie year in FTC, and my first year on **Team 18886 Atlatl**. I’m the hardware lead and the software lead, and I’m also part of the CAD design team.
+
+## What I do
+
+- **Design:** I helped design our current robot in CAD.
+- **Build:** I built part of the robot.
+- **Code:** I wrote all of the code that runs it.
+
+## The season so far
+
+We’re in the top 40% of our league, and the season is still going.`,
+
+      // PORTFOLIO: add your PDF to this folder with this exact name and a button appears. Until then it’s hidden.
+      portfolio: "ftc-portfolio.pdf",
+      portfolioLabel: "Read our portfolio",
+
+      // ROBOT DESIGN STAGES: fill these in, oldest first. A stage stays hidden until it has a problem,
+      // change, result or photo. Copy a line to add more stages. Photo = a file in this folder.
+      stagesHeading: "How our robot evolved",
+      stages: [
+        { title: "", problem: "", change: "", result: "", photo: "" },
+        { title: "", problem: "", change: "", result: "", photo: "" },
+        { title: "", problem: "", change: "", result: "", photo: "" },
+      ],
+    },
+    {
+      name: "DECA",
+      fullName: "Independent Business Plan (EIB)",
+      roles: ["Competitor"],
+      years: "2026–27 · first year",
+      text: "My first year in DECA. I compete with a written business plan that I present to judges.",
+      highlights: ["Advanced from Texas District 5 to the state competition", "Next up: state, in February 2027"],
+      url: "",
+      linkLabel: "",
+      color: "{accent2}",
+    },
+  ],
+
+
+  /* ─────────────────────────────────────────────────────────────────────
+     9. CONTACT — shown at the bottom of every page
         primary: true  → the bright highlighted button
         copy           → clicking also copies this text (handy for email)
      ───────────────────────────────────────────────────────────────────── */

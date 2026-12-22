@@ -54,11 +54,13 @@ function letters(lines, step = 0.04) {
 }
 
 /* ---------- top bar + INDEX menu ---------- */
-const HREF = { home: "index.html", work: "work.html", blog: "blog.html", interests: "interests.html", contact: "index.html#contact" };
-const COUNT = { work: S.projects.length, blog: S.posts.length, interests: S.interests.length };
+const HREF = { home: "index.html", work: "work.html", blog: "blog.html", interests: "interests.html", contact: "index.html#contact", teams: "index.html#teams" };
+const COUNT = { work: S.projects.length, blog: S.posts.length, interests: S.interests.length, teams: S.teams.length };
 const hasInterests = S.interests.length || S.now.length || S.stickers.length;
-const NAV = S.menu.filter(m => m.show !== false && (m.page !== "interests" || hasInterests));
-const curKey = { post: "blog", project: "work" }[PAGE] || PAGE;
+const NAV = S.menu.filter(m => m.show !== false && (m.page !== "interests" || hasInterests) && (m.page !== "teams" || S.teams.length));
+const pageSlug = new URLSearchParams(location.search).get("p");
+const TEAM = PAGE === "project" && S.teams.find(t => t.slug && t.slug === pageSlug);   // a team's own page uses project.html too
+const curKey = TEAM ? "teams" : { post: "blog", project: "work" }[PAGE] || PAGE;
 if (curKey !== "home" && !NAV.some(n => n.page === curKey)) location.replace("index.html");   // hidden page opened directly
 const curIdx = Math.max(0, NAV.findIndex(n => n.page === curKey));
 const curLabel = (NAV[curIdx] || {}).label || "";
@@ -122,6 +124,17 @@ function projectRow(p, i, withYear) {
     <span class="desc">${esc(p.blurb)}<small>${p.tags.map(esc).join(" · ")}</small></span>
     <span class="arrow">→</span></a>`;
 }
+function teamCard(t) {   // blank details are left out
+  const meta = [...(t.roles || []), t.years].filter(Boolean);
+  return `<article class="team reveal" style="--c:${esc(t.color || S.theme.accent)}">
+    <h3>${esc(t.name)}</h3>
+    ${t.fullName ? `<div class="full">${esc(t.fullName)}</div>` : ""}
+    ${meta.length ? `<div class="meta-row">${meta.map(m => `<span class="tagpill">${esc(m)}</span>`).join("")}</div>` : ""}
+    ${t.text ? `<p>${esc(t.text)}</p>` : ""}
+    ${t.highlights?.length ? `<ul>${t.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+    ${t.slug ? `<a href="project.html?p=${encodeURIComponent(t.slug)}">${esc(t.pageLabel || "Read more")} →</a>` : ""}
+    ${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.linkLabel || "Learn more")} ↗</a>` : ""}</article>`;
+}
 function postCard(p) {
   return `<a class="card-x reveal" href="${postUrl(p)}">
     <div class="meta"><span>${p.tags.map(esc).join(" · ")}</span><span>${readMins(p)} min ↗</span></div>
@@ -184,6 +197,11 @@ if (PAGE === "home") {
     <p class="intro-line reveal">${esc(H.workIntro)}</p>
     <div>${S.projects.filter(p => p.featured).map((p, i) => projectRow(p, i)).join("")}</div>
     <a class="see-all" href="work.html">All ${S.projects.length} projects <span>→</span></a>
+  </section>` : ""}
+  ${showing("teams") ? `<section class="teams" id="teams">
+    <h2 class="reveal">${italics(S.teamsSection.title)}</h2>
+    <p class="intro-line reveal">${esc(S.teamsSection.subtitle)}</p>
+    <div class="team-grid">${S.teams.map(teamCard).join("")}</div>
   </section>` : ""}
   ${showing("blog") ? `${bigTitle(NAV.find(n => n.page === "blog").label)}
   <section id="blog" style="padding-bottom:20vh">
@@ -325,25 +343,41 @@ if (PAGE === "post") {
 }
 
 if (PAGE === "project") {
-  const slug = new URLSearchParams(location.search).get("p");
-  const p = S.projects.find(x => hasPage(x) && x.slug === slug);
+  const p = TEAM ? { ...TEAM, blurb: TEAM.fullName, year: TEAM.years, tags: TEAM.roles || [] }
+    : S.projects.find(x => hasPage(x) && x.slug === pageSlug);
+  const back = TEAM ? `<a class="back" href="index.html#teams">← ${esc(curLabel)}</a>` : `<a class="back" href="work.html">← All projects</a>`;
   if (!p) {
     main.innerHTML = `<section class="post-head"><a class="back" href="work.html">← All projects</a><h1>Project not found.</h1></section>`;
   } else {
     document.title = `${p.name} — ${S.name}`;
     main.innerHTML = `
     <section class="post-head">
-      <a class="back" href="work.html">← All projects</a>
+      ${back}
       <h1>${esc(p.name)}</h1>
       <p class="proj-sub">${esc(p.blurb)}</p>
       <div class="meta-row"><span>${esc(p.year)}</span>${p.tags.map(t => `<span class="tagpill">${esc(t)}</span>`).join("")}</div>
     </section>
     <section><div class="post-cover" style="background:${p.color}"></div>
       ${p.video ? `<div class="video">${videoEmbed(p.video, p.name)}</div>` : ""}
-      ${p.body ? `<article class="prose">${renderBody(p.body)}</article>` : ""}
+      ${p.body || p.stages ? `<article class="prose">${renderBody(p.body || "")}${stagesHtml(p)}</article>` : ""}
+      ${p.portfolio ? `<div class="proj-link" id="portfolio" hidden><a class="magnet primary" href="${esc(p.portfolio)}" target="_blank" rel="noopener">${esc(p.portfolioLabel || "Read our portfolio")} <span>↗</span></a></div>` : ""}
       ${p.url && p.url !== "#" ? `<div class="proj-link"><a class="magnet primary" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.linkLabel || "Visit project")} <span>↗</span></a></div>` : ""}
     </section>`;
   }
+}
+
+/* the portfolio button only appears once its file has been added */
+if ($("#portfolio")) fetch($("#portfolio a").getAttribute("href"), { method: "HEAD" })
+  .then(r => { if (r.ok) $("#portfolio").hidden = false; }).catch(() => {});
+
+/* design stages: what went wrong, what changed, how it turned out. Unfilled stages and blanks are left out */
+function stagesHtml(p) {
+  const parts = [["problem", "The problem"], ["change", "What we changed"], ["result", "How it turned out"]];
+  const done = (p.stages || []).filter(s => s.photo || parts.some(([k]) => s[k]));
+  return !done.length ? "" : `<h2>${esc(p.stagesHeading)}</h2><ol class="stages" style="--c:${esc(p.color)}">${done.map((s, i) => `<li>
+    <small>Stage ${i + 1}</small>${s.title ? `<h3>${esc(s.title)}</h3>` : ""}
+    ${s.photo ? `<figure><img src="${esc(s.photo)}" alt="${esc(s.title || `Stage ${i + 1}`)}" loading="lazy"></figure>` : ""}
+    ${parts.filter(([k]) => s[k]).map(([k, label]) => `<p><strong>${label}:</strong> ${esc(s[k])}</p>`).join("")}</li>`).join("")}</ol>`;
 }
 
 /* Vimeo link, YouTube link, or a video file in this folder */
