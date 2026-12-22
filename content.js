@@ -344,7 +344,7 @@ The camp ran twice in summer 2026, Monday to Friday from 10 am to 12:30 pm, with
         text        → a sentence or two
         highlights  → bullet points: ["First thing", "Second thing"]
         url         → e.g. your team’s website; linkLabel = words on that link
-        slug        → gives the team its own page, like FTC below (body, portfolio, stages)
+        slug        → gives the team its own page, like FTC and DECA below; body = the writing on it
      ───────────────────────────────────────────────────────────────────── */
   teamsSection: {
     title: "Teams & *Clubs.*",
@@ -360,15 +360,15 @@ The camp ran twice in summer 2026, Monday to Friday from 10 am to 12:30 pm, with
       highlights: ["In the top 40% of our league so far"],
       url: "",
       linkLabel: "",
-      color: "{accent3}",
+      color: "#ff8fb1",   // pink, used on FTC’s card and page
 
-      // TEAM LOGO: upload it as ftc-logo.png (.jpg, .jpeg, .webp and .svg work too). Hidden until then.
-      logo: "ftc-logo",
+      // TEAM LOGO: ftc-logo.png has a see-through background and light lettering, so it reads on the dark page.
+      logo: "ftc-logo.png",
       logoAlt: "Team 18886 Atlatl",
 
       // ── FTC’s own page ──
       slug: "ftc",
-      pageLabel: "See how we’re building it",
+      pageLabel: "See what I do on the team",
       body: `This is my rookie year in FTC, and my first year on **Team 18886 Atlatl**. I’m the hardware lead and the software lead, and I’m also part of the CAD design team.
 
 ## What I do
@@ -388,6 +388,8 @@ We’re in the top 40% of our league, and the season is still going.`,
       // ROBOT DESIGN STAGES, oldest first. A stage stays hidden until you write its problem, change or
       // result, or upload its photo. Upload photos as ftc-stage-1.jpeg, ftc-stage-2.jpeg and so on
       // (.jpg and .png work too). Change the titles to fit, and copy a line to add more stages.
+      // The whole section is switched off for now: change false to true to bring it back.
+      showStages: false,
       stagesHeading: "How our robot evolved",
       stages: [
         { title: "The design",        problem: "", change: "", result: "", photo: "ftc-stage-1" },
@@ -406,6 +408,21 @@ We’re in the top 40% of our league, and the season is still going.`,
       url: "",
       linkLabel: "",
       color: "{accent2}",
+
+      // ── DECA’s own page ──
+      slug: "deca",
+      pageLabel: "See my DECA season",
+      body: `This is my first year in DECA. I compete in **Independent Business Plan (EIB)**, one of DECA’s entrepreneurship events.
+
+## What I do
+
+- **Write:** I put together a full written plan for starting a new business.
+- **Present:** I present the plan to judges.
+
+## The season so far
+
+- **Districts:** I competed in Texas District 5 and advanced to state.
+- **State:** Next up, in February 2027.`,
     },
   ],
 

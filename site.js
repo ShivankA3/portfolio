@@ -134,7 +134,7 @@ function teamCard(t) {   // blank details are left out
     ${meta.length ? `<div class="meta-row">${meta.map(m => `<span class="tagpill">${esc(m)}</span>`).join("")}</div>` : ""}
     ${t.text ? `<p>${esc(t.text)}</p>` : ""}
     ${t.highlights?.length ? `<ul>${t.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-    ${t.slug ? `<a href="project.html?p=${encodeURIComponent(t.slug)}">${esc(t.pageLabel || "Read more")} →</a>` : ""}
+    ${t.slug ? `<a class="team-page" href="project.html?p=${encodeURIComponent(t.slug)}">${esc(t.pageLabel || "Read more")} →</a>` : ""}
     ${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.linkLabel || "Learn more")} ↗</a>` : ""}</article>`;
 }
 function postCard(p) {
@@ -376,7 +376,7 @@ if ($("#portfolio")) fetch($("#portfolio a").getAttribute("href"), { method: "HE
 /* design stages: what went wrong, what changed, how it turned out. Unfilled stages and blanks are left out */
 function stagesHtml(p) {
   const parts = [["problem", "The problem"], ["change", "What we changed"], ["result", "How it turned out"]];
-  const done = (p.stages || []).filter(s => s.photo || parts.some(([k]) => s[k]));
+  const done = (p.showStages === false ? [] : p.stages || []).filter(s => s.photo || parts.some(([k]) => s[k]));
   const written = s => parts.some(([k]) => s[k]);   // a stage with only a photo waits for that photo
   return !done.length ? "" : `<h2 class="stages-head" ${done.some(written) ? "" : "hidden"}>${esc(p.stagesHeading)}</h2><ol class="stages" style="--c:${esc(p.color)}">${done.map((s, i) => `<li ${written(s) ? "" : "hidden"}>
     <small>Stage</small>${s.title ? `<h3>${esc(s.title)}</h3>` : ""}
